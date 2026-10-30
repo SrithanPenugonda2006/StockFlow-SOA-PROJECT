@@ -42,7 +42,7 @@ public class Order {
     private LocalDateTime updatedAt;
 
     public enum OrderStatus {
-        PENDING, CONFIRMED, FAILED, CANCELLED
+        PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, FAILED, CANCELLED
     }
 
     public Long getId() { return id; }

@@ -19,6 +19,7 @@ export const ProductListingPage: React.FC = () => {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasError, setHasError] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   const [searchName, setSearchName] = useState<string>('');
@@ -29,10 +30,11 @@ export const ProductListingPage: React.FC = () => {
 
   const fetchProducts = async () => {
     setIsLoading(true);
+    setHasError(false);
     try {
       const res = await productApi.getProducts({
         page: currentPage,
-        size: 5,
+        size: 6,
         name: searchName || undefined,
         category: selectedCategory || undefined,
       });
@@ -41,6 +43,7 @@ export const ProductListingPage: React.FC = () => {
       setTotalElements(res.totalElements || 0);
     } catch (error) {
       console.error('Error loading catalog:', error);
+      setHasError(true);
       showToast('error', 'Error Loading Catalog', 'Unable to connect to Product Microservice.');
     } finally {
       setIsLoading(false);
@@ -139,7 +142,15 @@ export const ProductListingPage: React.FC = () => {
       </div>
 
       {/* Catalog Render */}
-      {viewMode === 'grid' ? (
+      {hasError ? (
+        <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center text-gray-700 flex flex-col items-center gap-3">
+          <p className="font-semibold text-gray-900">Unable to load catalog products.</p>
+          <p className="text-sm text-gray-500">Please check your connection to the Gateway and try again.</p>
+          <Button variant="secondary" onClick={fetchProducts} leftIcon={<RefreshCw className="w-4 h-4" />}>
+            Retry
+          </Button>
+        </div>
+      ) : viewMode === 'grid' ? (
         isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -175,7 +186,7 @@ export const ProductListingPage: React.FC = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         totalElements={totalElements}
-        pageSize={5} totalItems={totalElements} isZeroBased={true}
+        pageSize={6} totalItems={totalElements} isZeroBased={true}
         onPageChange={(p) => setCurrentPage(p)}
       />
     </div>

@@ -1,6 +1,7 @@
 package com.omnistock.inventory_service.controller;
 
 import com.omnistock.inventory_service.dto.BatchDTO;
+import com.omnistock.inventory_service.exception.UnauthorizedException;
 import com.omnistock.inventory_service.service.BatchService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,12 @@ public class BatchController {
     @Autowired
     private BatchService batchService;
 
+    private void verifyAdminOrManager(String role) {
+        if (role == null || (!"ADMIN".equalsIgnoreCase(role) && !"MANAGER".equalsIgnoreCase(role))) {
+            throw new UnauthorizedException("Access Denied: Only ADMIN or MANAGER can manage inventory batches.");
+        }
+    }
+
     @GetMapping
     public ResponseEntity<List<BatchDTO>> getBatches(@RequestParam(required = false) String search) {
         return ResponseEntity.ok(batchService.getAllBatches(search));
@@ -28,7 +35,10 @@ public class BatchController {
     }
 
     @PostMapping
-    public ResponseEntity<BatchDTO> createBatch(@Valid @RequestBody BatchDTO batchDTO) {
+    public ResponseEntity<BatchDTO> createBatch(
+            @Valid @RequestBody BatchDTO batchDTO,
+            @RequestHeader(value = "X-Auth-User-Role", required = false) String role) {
+        verifyAdminOrManager(role);
         BatchDTO created = batchService.createBatch(batchDTO);
         return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
@@ -36,7 +46,9 @@ public class BatchController {
     @PutMapping("/{id}")
     public ResponseEntity<BatchDTO> updateBatch(
             @PathVariable Long id,
-            @Valid @RequestBody BatchDTO batchDTO) {
+            @Valid @RequestBody BatchDTO batchDTO,
+            @RequestHeader(value = "X-Auth-User-Role", required = false) String role) {
+        verifyAdminOrManager(role);
         return ResponseEntity.ok(batchService.updateBatch(id, batchDTO));
     }
 }

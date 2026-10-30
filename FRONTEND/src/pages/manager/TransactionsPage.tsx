@@ -29,7 +29,7 @@ export const TransactionsPage: React.FC = () => {
   const fetchTransactions = async () => {
     setIsLoading(true);
     try {
-      const res = await inventoryApi.getTransactionHistory(undefined, undefined, currentPage, 10);
+      const res = await inventoryApi.getTransactionHistory(undefined, undefined, currentPage, 6);
       setTransactions(res.content || []);
       setTotalPages(res.totalPages || 1);
       setTotalElements(res.totalElements || 0);
@@ -158,7 +158,7 @@ export const TransactionsPage: React.FC = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         totalElements={totalElements}
-        pageSize={5} totalItems={totalElements} isZeroBased={true}
+        pageSize={6} totalItems={totalElements} isZeroBased={true}
         onPageChange={(p) => setCurrentPage(p)}
       />
     </div>

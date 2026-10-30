@@ -76,7 +76,7 @@ export const inventoryApi = {
     productId?: number,
     warehouseId?: number,
     page: number = 0,
-    size: number = 5
+    size: number = 6
   ): Promise<PageResponse<InventoryTransaction>> => {
     const response = await apiClient.get<PageResponse<InventoryTransaction>>('/api/inventory/transactions', {
       params: {
@@ -148,6 +148,11 @@ export const batchApi = {
     const response = await apiClient.get<any[]>('/api/inventory/batches', {
       params: { search: search || undefined },
     });
+    return response.data;
+  },
+
+  createBatch: async (data: any): Promise<any> => {
+    const response = await apiClient.post<any>('/api/inventory/batches', data);
     return response.data;
   },
 };

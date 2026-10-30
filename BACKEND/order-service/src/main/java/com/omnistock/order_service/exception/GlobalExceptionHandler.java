@@ -34,6 +34,17 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.BAD_REQUEST, "BAD_REQUEST", ex.getMessage());
     }
 
+    @ExceptionHandler(feign.RetryableException.class)
+    public ResponseEntity<?> handleFeignRetryable(feign.RetryableException ex) {
+        log.error("Downstream service unavailable during Feign call: {}", ex.getMessage());
+        return buildError(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "Downstream service (Product/Inventory) is currently unavailable.");
+    }
+
+    @ExceptionHandler(feign.FeignException.NotFound.class)
+    public ResponseEntity<?> handleFeignNotFound(feign.FeignException.NotFound ex) {
+        return buildError(HttpStatus.NOT_FOUND, "NOT_FOUND", "Referenced downstream resource was not found.");
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidationExceptions(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();

@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Package, Building2, Boxes, AlertTriangle, ShoppingBag, CheckCircle2, Lock } from 'lucide-react';
+import { Package, Building2, Boxes, AlertTriangle, ShoppingBag, CheckCircle2, Lock, RefreshCw, AlertCircle } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StatCard } from '../../components/common/StatCard';
+import { Button } from '../../components/common/Button';
 import { productApi } from '../../api/productApi';
 import { warehouseApi } from '../../api/warehouseApi';
 import { inventoryApi } from '../../api/inventoryApi';
@@ -36,6 +37,8 @@ export const DashboardPage: React.FC = () => {
   const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([]);
   const [recentTransactions, setRecentTransactions] = useState<InventoryTransaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   // Filters State
   const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>('ALL');
@@ -50,72 +53,76 @@ export const DashboardPage: React.FC = () => {
     setTimeRange('30D');
   };
 
-  useEffect(() => {
-    const loadDashboardData = async () => {
-      setIsLoading(true);
-      try {
-        // 1. Fetch Products Catalog
-        const prodsRes = await productApi.getProducts({ page: 0, size: 100 });
-        const prodsList = prodsRes.content || [];
-        setProducts(prodsList);
-        setTotalProducts(prodsRes.totalElements || prodsList.length);
-        const pMap: Record<number, Product> = {};
-        prodsList.forEach((p) => {
-          pMap[p.id] = p;
+  const loadDashboardData = async () => {
+    setIsLoading(true);
+    setHasError(false);
+    setErrorMessage('');
+    try {
+      // 1. Fetch Products Catalog
+      const prodsRes = await productApi.getProducts({ page: 0, size: 100 });
+      const prodsList = prodsRes.content || [];
+      setProducts(prodsList);
+      setTotalProducts(prodsRes.totalElements || prodsList.length);
+      const pMap: Record<number, Product> = {};
+      prodsList.forEach((p) => {
+        pMap[p.id] = p;
+      });
+      setProductMap(pMap);
+
+      // 2. Fetch Warehouses
+      const whsList = (await warehouseApi.getWarehouses()) || [];
+      setWarehouses(whsList);
+      setTotalWarehouses(whsList.length);
+      const wMap: Record<number, Warehouse> = {};
+      whsList.forEach((w) => {
+        wMap[w.id] = w;
+      });
+      setWarehouseMap(wMap);
+
+      // 3. Fetch Orders Count
+      const ordersRes = await orderApi.getOrders(0, 100);
+      setConfirmedOrdersCount(ordersRes.totalElements || 0);
+
+      // 4. Fetch Low Stock Alerts
+      const lowStock = await inventoryApi.getLowStockInventory();
+      const validLowStock = (lowStock || []).filter((item) => !!pMap[item.productId]);
+      setLowStockItems(validLowStock);
+      setLowStockCount(validLowStock.length);
+
+      // 5. Fetch Inventory Records across Warehouses
+      const inventoryRecords: Inventory[] = [];
+      let grandTotal = 0;
+      let grandReserved = 0;
+      let grandAvailable = 0;
+
+      for (const w of whsList) {
+        const invs = await inventoryApi.getInventoryByWarehouse(w.id);
+        (invs || []).forEach((inv) => {
+          inventoryRecords.push(inv);
+          grandTotal += inv.quantity;
+          grandReserved += inv.reservedQuantity;
+          grandAvailable += inv.availableQuantity;
         });
-        setProductMap(pMap);
-
-        // 2. Fetch Warehouses
-        const whsList = (await warehouseApi.getWarehouses()) || [];
-        setWarehouses(whsList);
-        setTotalWarehouses(whsList.length);
-        const wMap: Record<number, Warehouse> = {};
-        whsList.forEach((w) => {
-          wMap[w.id] = w;
-        });
-        setWarehouseMap(wMap);
-
-        // 3. Fetch Orders Count
-        const ordersRes = await orderApi.getOrders(0, 100);
-        setConfirmedOrdersCount(ordersRes.totalElements || 0);
-
-        // 4. Fetch Low Stock Alerts
-        const lowStock = await inventoryApi.getLowStockInventory();
-        const validLowStock = (lowStock || []).filter((item) => !!pMap[item.productId]);
-        setLowStockItems(validLowStock);
-        setLowStockCount(validLowStock.length);
-
-        // 5. Fetch Inventory Records across Warehouses
-        const inventoryRecords: Inventory[] = [];
-        let grandTotal = 0;
-        let grandReserved = 0;
-        let grandAvailable = 0;
-
-        for (const w of whsList) {
-          const invs = await inventoryApi.getInventoryByWarehouse(w.id);
-          (invs || []).forEach((inv) => {
-            inventoryRecords.push(inv);
-            grandTotal += inv.quantity;
-            grandReserved += inv.reservedQuantity;
-            grandAvailable += inv.availableQuantity;
-          });
-        }
-
-        setAllInventories(inventoryRecords);
-        setTotalStock(grandTotal);
-        setReservedStock(grandReserved);
-        setAvailableStock(grandAvailable);
-
-        // 6. Fetch Recent Transactions Audit History
-        const txRes = await inventoryApi.getTransactionHistory(undefined, undefined, 0, 50);
-        setRecentTransactions(txRes.content || []);
-      } catch (err) {
-        console.error('Error loading analytics dashboard:', err);
-      } finally {
-        setIsLoading(false);
       }
-    };
 
+      setAllInventories(inventoryRecords);
+      setTotalStock(grandTotal);
+      setReservedStock(grandReserved);
+      setAvailableStock(grandAvailable);
+
+      // 6. Fetch Recent Transactions Audit History
+      const txRes = await inventoryApi.getTransactionHistory(undefined, undefined, 0, 50);
+      setRecentTransactions(txRes.content || []);
+    } catch (err: any) {
+      console.error('Error loading analytics dashboard:', err);
+      setHasError(true);
+      setErrorMessage(err?.response?.data?.message || err?.message || 'Unable to connect to backend microservices.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
     loadDashboardData();
   }, []);
 
@@ -250,12 +257,35 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6 text-left">
-      <PageHeader
-        title="Executive Operations Dashboard"
-        subtitle="Real-time multi-warehouse inventory control, stock reservation, and fulfillment analytics."
-      />
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <PageHeader
+          title="Executive Operations Dashboard"
+          subtitle="Real-time multi-warehouse inventory control, stock reservation, and fulfillment analytics."
+        />
+        <Button
+          variant="ghost"
+          onClick={loadDashboardData}
+          disabled={isLoading}
+          leftIcon={<RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />}
+        >
+          Refresh Data
+        </Button>
+      </div>
 
-      {/* KPI Cards */}
+      {hasError && (
+        <div className="p-4 bg-gray-50 border border-gray-300 rounded-2xl flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 text-gray-900 shrink-0" />
+            <div>
+              <p className="text-sm font-bold text-gray-900">Failed to load live analytics data.</p>
+              <p className="text-xs text-gray-600">{errorMessage || 'Unable to connect to microservices through API Gateway.'}</p>
+            </div>
+          </div>
+          <Button variant="secondary" onClick={loadDashboardData} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>
+            Retry
+          </Button>
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <StatCard
           title="Total Products"

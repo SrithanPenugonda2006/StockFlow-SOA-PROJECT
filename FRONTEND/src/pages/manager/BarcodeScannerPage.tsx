@@ -1,4 +1,5 @@
 import { formatCurrency } from '../../utils/formatters';
+import { generateCode128Barcode } from '../../utils/barcode';
 import React, { useState, useEffect } from 'react';
 import {
   Barcode as BarcodeIcon,
@@ -85,27 +86,42 @@ export const BarcodeScannerPage: React.FC = () => {
     }
   };
 
-  // Helper function to draw dynamic barcode bars based on string
+  // Helper function to draw dynamic high-contrast SVG barcode bars
   const renderBarcodeSvg = (codeStr: string) => {
-    const code = codeStr || '890123456789';
-    const barWidths = [2, 1, 3, 1, 2, 4, 1, 2, 3, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 1, 3];
+    const barcodeData = generateCode128Barcode(codeStr, {
+      height: 68,
+      moduleWidth: 2,
+      quietZoneModules: 10,
+    });
+
     return (
-      <div className="flex flex-col items-center justify-center p-4 bg-white rounded-xl shadow-inner border border-slate-300">
-        <div className="flex items-end h-20 gap-1 px-4 py-2">
-          {code.split('').map((char, index) => {
-            const width = barWidths[index % barWidths.length];
-            const isNarrow = index % 3 === 0;
-            return (
-              <div
+      <div className="stockflow-barcode-container flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-slate-300 shadow-sm w-full print:bg-white print:border-black">
+        <svg
+          viewBox={`0 0 ${barcodeData.totalWidth} ${barcodeData.height}`}
+          className="stockflow-barcode-svg w-full max-w-[340px] h-16 sm:h-20"
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label={`Barcode: ${barcodeData.code}`}
+          style={{ shapeRendering: 'crispEdges' }}
+        >
+          {/* Solid White Background */}
+          <rect width="100%" height="100%" fill="#FFFFFF" />
+          {/* Solid Black Bars */}
+          <g fill="#000000">
+            {barcodeData.bars.map((bar, index) => (
+              <rect
                 key={index}
-                className={`bg-[#F7F8FA] h-full rounded-sm`}
-                style={{ width: `${width * 2}px`, opacity: isNarrow ? 0.75 : 1 }}
+                x={bar.x}
+                y={0}
+                width={bar.width}
+                height={bar.height}
+                fill="#000000"
               />
-            );
-          })}
-        </div>
-        <span className="font-mono text-sm tracking-[0.3em] font-bold text-slate-900 mt-2">
-          {code}
+            ))}
+          </g>
+        </svg>
+        <span className="stockflow-barcode-text font-mono text-sm tracking-[0.25em] font-bold text-[#000000] mt-2 select-all print:text-black">
+          {barcodeData.code}
         </span>
       </div>
     );
@@ -127,7 +143,7 @@ export const BarcodeScannerPage: React.FC = () => {
 
         <button
           onClick={() => window.print()}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111111] hover:bg-[#2A2A2A] text-white font-semibold text-sm transition-all w-fit"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111111] hover:bg-[#2A2A2A] text-white font-semibold text-sm transition-all w-fit print:hidden"
         >
           <Printer className="w-4 h-4" />
           Print Barcode Label
@@ -222,7 +238,7 @@ export const BarcodeScannerPage: React.FC = () => {
 
             <button
               onClick={() => window.print()}
-              className="w-full py-2.5 rounded-xl bg-[#F7F8FA] hover:bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900 text-xs font-semibold transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-xl bg-[#F7F8FA] hover:bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900 text-xs font-semibold transition-colors flex items-center justify-center gap-2 print:hidden"
             >
               <Printer className="w-4 h-4" />
               Print Standard Label Tag

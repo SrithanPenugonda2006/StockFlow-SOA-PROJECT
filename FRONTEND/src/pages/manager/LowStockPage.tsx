@@ -20,7 +20,7 @@ export const LowStockPage: React.FC = () => {
   const [warehouseMap, setWarehouseMap] = useState<Record<number, Warehouse>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   const fetchLowStock = async () => {
     setIsLoading(true);

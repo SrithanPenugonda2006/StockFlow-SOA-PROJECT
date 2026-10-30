@@ -14,7 +14,7 @@ interface PermissionRow {
 
 export const AccessControlPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   const permissions: PermissionRow[] = [
     {

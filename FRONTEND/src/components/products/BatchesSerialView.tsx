@@ -133,7 +133,7 @@ export const BatchesSerialView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredBatches.slice((page - 1) * 5, page * 5).map((b) => (
+                filteredBatches.slice((page - 1) * 6, page * 6).map((b) => (
                   <tr key={b.id} className="hover:bg-gray-100/40 transition-colors">
                     <td className="px-6 py-4 font-mono font-bold text-gray-700 whitespace-nowrap">
                       {b.batchNumber}
@@ -168,7 +168,7 @@ export const BatchesSerialView: React.FC = () => {
           </table>
         </div>
       </div>
-      <Pagination totalItems={filteredBatches.length} currentPage={page} pageSize={5} onPageChange={setPage} />
+      <Pagination totalItems={filteredBatches.length} currentPage={page} pageSize={6} onPageChange={setPage} />
     </div>
   );
 };

@@ -17,7 +17,7 @@ export const UsersPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   // Role change modal
   const [roleModalUser, setRoleModalUser] = useState<AdminUser | null>(null);

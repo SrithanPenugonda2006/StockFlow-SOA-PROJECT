@@ -22,7 +22,7 @@ export const TransfersPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [sourceWhId, setSourceWhId] = useState<number | "">("");

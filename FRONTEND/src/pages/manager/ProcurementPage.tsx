@@ -37,7 +37,7 @@ export const ProcurementPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
   
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);

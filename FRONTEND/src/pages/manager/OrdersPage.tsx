@@ -26,7 +26,7 @@ export const OrdersPage: React.FC = () => {
   const fetchOrders = async () => {
     setIsLoading(true);
     try {
-      const res = await orderApi.getOrders(currentPage, 5);
+      const res = await orderApi.getOrders(currentPage, 6);
       setOrders(res.content || []);
       setTotalPages(res.totalPages || 1);
       setTotalElements(res.totalElements || 0);
@@ -83,7 +83,7 @@ export const OrdersPage: React.FC = () => {
         currentPage={currentPage}
         totalPages={totalPages}
         totalElements={totalElements}
-        pageSize={5} totalItems={totalElements} isZeroBased={true}
+        pageSize={6} totalItems={totalElements} isZeroBased={true}
         onPageChange={(p) => setCurrentPage(p)}
       />
 

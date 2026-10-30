@@ -30,7 +30,7 @@ import { adminApi, Manager } from '../../api/adminApi';
 export const AdminOverviewPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [servicesPage, setServicesPage] = useState(1);
-  const servicesPageSize = 5;
+  const servicesPageSize = 6;
   const [managers, setManagers] = useState<Manager[]>([]);
   const [stats, setStats] = useState({
     productsCount: 0,

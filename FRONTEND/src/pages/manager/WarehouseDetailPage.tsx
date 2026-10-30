@@ -261,7 +261,7 @@ export const WarehouseDetailPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 font-mono">
-                {filteredInventories.slice((page - 1) * 5, page * 5).map((item) => {
+                {filteredInventories.slice((page - 1) * 6, page * 6).map((item) => {
                   const product = productMap[item.productId];
                   const isLow = item.availableQuantity <= 10;
                   return (
@@ -308,7 +308,7 @@ export const WarehouseDetailPage: React.FC = () => {
               <Pagination
                 totalItems={filteredInventories.length}
                 currentPage={page}
-                pageSize={5}
+                pageSize={6}
                 onPageChange={setPage}
               />
             </div>

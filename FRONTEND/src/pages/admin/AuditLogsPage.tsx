@@ -13,7 +13,7 @@ export const AuditLogsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [logs, setLogs] = useState<InventoryTransaction[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   const fetchLogs = async () => {
     setLoading(true);

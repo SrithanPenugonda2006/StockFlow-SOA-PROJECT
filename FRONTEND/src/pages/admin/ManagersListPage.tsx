@@ -39,7 +39,7 @@ export const ManagersListPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [warehouseFilter, setWarehouseFilter] = useState<string>('ALL');
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   // Password reset modal state
   const [resetModalManager, setResetModalManager] = useState<Manager | null>(null);

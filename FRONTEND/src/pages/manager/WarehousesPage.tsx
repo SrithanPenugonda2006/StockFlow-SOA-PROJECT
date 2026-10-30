@@ -103,7 +103,7 @@ export const WarehousesPage: React.FC = () => {
       ) : warehouses.length > 0 ? (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {warehouses.slice((page - 1) * 5, page * 5).map((wh) => (
+            {warehouses.slice((page - 1) * 6, page * 6).map((wh) => (
               <WarehouseCard
                 key={wh.id}
                 warehouse={wh}
@@ -117,7 +117,7 @@ export const WarehousesPage: React.FC = () => {
               />
             ))}
           </div>
-          <Pagination totalItems={warehouses.length} currentPage={page} pageSize={5} onPageChange={setPage} />
+          <Pagination totalItems={warehouses.length} currentPage={page} pageSize={6} onPageChange={setPage} />
         </div>
       ) : (
         <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center text-gray-500">

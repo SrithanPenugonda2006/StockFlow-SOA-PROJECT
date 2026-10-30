@@ -23,7 +23,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   onReconcile,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   useEffect(() => {
     const totalPages = Math.ceil(inventoryItems.length / pageSize) || 1;

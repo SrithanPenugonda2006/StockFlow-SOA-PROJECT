@@ -23,7 +23,7 @@ export const RecentActivityTable: React.FC<RecentActivityTableProps> = ({
 }) => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   useEffect(() => {
     const totalPages = Math.ceil(transactions.length / pageSize) || 1;

@@ -48,7 +48,7 @@ export const ProductsPage: React.FC = () => {
   const fetchProducts = async () => {
     setIsLoading(true);
     try {
-      const res = await productApi.getProducts({ page: currentPage, size: 5, name: searchName || undefined });
+      const res = await productApi.getProducts({ page: currentPage, size: 6, name: searchName || undefined });
       setProducts(res.content || []);
       setTotalPages(res.totalPages || 1);
       setTotalElements(res.totalElements || 0);
@@ -189,7 +189,7 @@ export const ProductsPage: React.FC = () => {
             currentPage={currentPage}
             totalPages={totalPages}
             totalElements={totalElements}
-            pageSize={5} totalItems={totalElements} isZeroBased={true}
+            pageSize={6} totalItems={totalElements} isZeroBased={true}
             onPageChange={(p) => setCurrentPage(p)}
           />
 

@@ -20,7 +20,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   productMap = {},
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
 
   useEffect(() => {
     setCurrentPage(1);

@@ -24,7 +24,7 @@ export const SuppliersPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
   
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);

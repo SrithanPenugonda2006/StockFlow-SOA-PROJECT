@@ -41,7 +41,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
         boolean isSecured = validator.isSecured(request);
 
         if (isSecured && (authHeader == null || !authHeader.startsWith("Bearer "))) {
-            response.sendError(HttpStatus.UNAUTHORIZED.value(), "Missing or invalid authorization header");
+            sendJsonError(response, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Missing or invalid authorization header", request.getRequestURI());
             return;
         }
 
@@ -60,13 +60,29 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             } catch (Exception e) {
                 if (isSecured) {
                     logger.error("JWT Token Validation Failed: " + e.getMessage(), e);
-                    response.sendError(HttpStatus.UNAUTHORIZED.value(), "Unauthorized access to application: " + e.getMessage());
+                    sendJsonError(response, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "JWT Token Validation Failed: " + e.getMessage(), request.getRequestURI());
                     return;
                 }
             }
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void sendJsonError(HttpServletResponse response, HttpStatus status, String error, String message, String path) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+
+        String json = String.format(
+            "{\"timestamp\":\"%s\",\"status\":%d,\"error\":\"%s\",\"message\":\"%s\",\"path\":\"%s\"}",
+            java.time.LocalDateTime.now(),
+            status.value(),
+            error,
+            message.replace("\"", "\\\""),
+            path
+        );
+        response.getWriter().write(json);
     }
 
     public static class HeaderMapRequestWrapper extends HttpServletRequestWrapper {

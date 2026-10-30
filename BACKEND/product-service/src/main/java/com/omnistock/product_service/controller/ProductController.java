@@ -1,6 +1,7 @@
 package com.omnistock.product_service.controller;
 
 import com.omnistock.product_service.dto.ProductDTO;
+import com.omnistock.product_service.exception.UnauthorizedException;
 import com.omnistock.product_service.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +18,23 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
+    private void verifyAdminOrManager(String role) {
+        if (role == null || (!"ADMIN".equalsIgnoreCase(role) && !"MANAGER".equalsIgnoreCase(role))) {
+            throw new UnauthorizedException("Access Denied: Only ADMIN or MANAGER can perform this product operation.");
+        }
+    }
+
+    private void verifyAdmin(String role) {
+        if (role == null || !"ADMIN".equalsIgnoreCase(role)) {
+            throw new UnauthorizedException("Access Denied: Only ADMIN can delete products.");
+        }
+    }
+
     @PostMapping
-    public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody ProductDTO productDTO) {
+    public ResponseEntity<ProductDTO> createProduct(
+            @Valid @RequestBody ProductDTO productDTO,
+            @RequestHeader(value = "X-Auth-User-Role", required = false) String role) {
+        verifyAdminOrManager(role);
         ProductDTO createdProduct = productService.createProduct(productDTO);
         return new ResponseEntity<>(createdProduct, HttpStatus.CREATED);
     }
@@ -44,12 +60,17 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<ProductDTO> updateProduct(
             @PathVariable Long id, 
-            @Valid @RequestBody ProductDTO productDTO) {
+            @Valid @RequestBody ProductDTO productDTO,
+            @RequestHeader(value = "X-Auth-User-Role", required = false) String role) {
+        verifyAdminOrManager(role);
         return ResponseEntity.ok(productService.updateProduct(id, productDTO));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Auth-User-Role", required = false) String role) {
+        verifyAdmin(role);
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }

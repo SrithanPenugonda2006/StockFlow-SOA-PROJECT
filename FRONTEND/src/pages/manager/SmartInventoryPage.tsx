@@ -24,7 +24,7 @@ export const SmartInventoryPage: React.FC = () => {
   const [smartItems, setSmartItems] = useState<SmartInventory[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 6;
   const [activeTab, setActiveTab] = useState<'ALL' | 'REORDER' | 'OVERSTOCK' | 'DEAD_STOCK'>('ALL');
 
   const fetchSmartInventory = async () => {
