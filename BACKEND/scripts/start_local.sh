@@ -9,6 +9,24 @@ BACKEND_DIR="$PROJECT_ROOT/BACKEND"
 LOGS_DIR="$BACKEND_DIR/logs"
 PID_FILE="$BACKEND_DIR/.local_pids"
 
+# Load local environment variables from BACKEND/.env without echoing values
+if [ -f "$BACKEND_DIR/.env" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+            ""|\#*) continue ;;
+        esac
+        if [[ "$line" == *=* ]]; then
+            key="${line%%=*}"
+            val="${line#*=}"
+            key="${key#"${key%%[![:space:]]*}"}"
+            key="${key%"${key##*[![:space:]]}"}"
+            if [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+                export "$key=$val"
+            fi
+        fi
+    done < "$BACKEND_DIR/.env"
+fi
+
 mkdir -p "$LOGS_DIR"
 
 echo "=================================================="

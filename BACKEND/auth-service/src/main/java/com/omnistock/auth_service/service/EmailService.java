@@ -18,7 +18,7 @@ public class EmailService {
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
-    @Value("${spring.mail.username:srithan06@gmail.com}")
+    @Value("${spring.mail.username:}")
     private String fromEmail;
 
     @Value("${spring.mail.password:}")
