@@ -1,6 +1,33 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+export function resolveApiBaseUrl(
+  configuredValue: string | undefined,
+  devFallbackUrl: string,
+  isProd: boolean
+): string {
+  const configured = configuredValue?.trim().replace(/\/+$/, "");
+  if (configured) {
+    return configured;
+  }
+
+  if (devFallbackUrl) {
+    return devFallbackUrl;
+  }
+
+  if (isProd) {
+    console.error(
+      "VITE_API_BASE_URL is not configured for production. Set VITE_API_BASE_URL to your deployed HTTPS API Gateway URL and redeploy."
+    );
+  }
+
+  return "";
+}
+
+const API_BASE_URL = resolveApiBaseUrl(
+  import.meta.env.VITE_API_BASE_URL,
+  import.meta.env.DEV ? "http://localhost:8080" : "",
+  import.meta.env.PROD
+);
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
