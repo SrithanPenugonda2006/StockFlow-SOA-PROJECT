@@ -95,4 +95,42 @@ class AuthenticationFilterTest {
                    "ADMIN".equals(wrapper.getHeader("X-Auth-User-Role"));
         }), eq(response));
     }
+
+    @Test
+    void doFilterInternal_ClientForgedHeaders_OnPublicRoute_StripsForgedRole() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/products");
+        request.addHeader("X-Auth-User-Role", "ADMIN");
+        request.addHeader("X-Auth-User-Id", "attacker_root");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(validator.isSecured(request)).thenReturn(false);
+
+        authenticationFilter.doFilterInternal(request, response, filterChain);
+
+        verify(filterChain, times(1)).doFilter(argThat(req -> {
+            AuthenticationFilter.HeaderMapRequestWrapper wrapper = (AuthenticationFilter.HeaderMapRequestWrapper) req;
+            return wrapper.getHeader("X-Auth-User-Role") == null &&
+                   wrapper.getHeader("X-Auth-User-Id") == null;
+        }), eq(response));
+    }
+
+    @Test
+    void doFilterInternal_ClientForgedAdminHeader_WithCustomerToken_OverridesToCustomer() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/orders");
+        request.addHeader("X-Auth-User-Role", "ADMIN");
+        request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer cust.token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        Claims claims = Jwts.claims().subject("cust_123").add("role", "CUSTOMER").build();
+        doNothing().when(jwtUtil).validateToken("cust.token");
+        when(jwtUtil.getClaims("cust.token")).thenReturn(claims);
+
+        authenticationFilter.doFilterInternal(request, response, filterChain);
+
+        verify(filterChain, times(1)).doFilter(argThat(req -> {
+            AuthenticationFilter.HeaderMapRequestWrapper wrapper = (AuthenticationFilter.HeaderMapRequestWrapper) req;
+            return "cust_123".equals(wrapper.getHeader("X-Auth-User-Id")) &&
+                   "CUSTOMER".equals(wrapper.getHeader("X-Auth-User-Role"));
+        }), eq(response));
+    }
 }

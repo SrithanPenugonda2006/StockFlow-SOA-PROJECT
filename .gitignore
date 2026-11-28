@@ -44,7 +44,9 @@ pnpm-debug.log*
 **/.env.*
 !**/.env.example
 
-# Local Spring configuration
+# Local run artifacts
+.local_pids
+**/.local_pids
 **/application-local.properties
 **/application-local.yml
 **/application-dev-local.properties

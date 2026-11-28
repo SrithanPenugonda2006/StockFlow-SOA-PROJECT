@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
 
+import static org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.setPath;
 import static org.springframework.cloud.gateway.server.mvc.filter.LoadBalancerFilterFunctions.lb;
 import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route;
 import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http;
@@ -17,6 +18,14 @@ public class GatewayConfig {
     public RouterFunction<ServerResponse> authRoute() {
         return route("auth-service")
                 .route(path("/api/auth/**"), http())
+                .filter(lb("AUTH-SERVICE"))
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> authDirectRoute() {
+        return route("auth-service-direct")
+                .route(path("/auth/**"), http())
                 .filter(lb("AUTH-SERVICE"))
                 .build();
     }
@@ -49,6 +58,42 @@ public class GatewayConfig {
     public RouterFunction<ServerResponse> orderRoute() {
         return route("order-service")
                 .route(path("/api/orders/**"), http())
+                .filter(lb("ORDER-SERVICE"))
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> authApiDocsRoute() {
+        return route("auth-api-docs")
+                .route(path("/v3/api-docs/auth-service"), http())
+                .before(setPath("/v3/api-docs"))
+                .filter(lb("AUTH-SERVICE"))
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> productApiDocsRoute() {
+        return route("product-api-docs")
+                .route(path("/v3/api-docs/product-service"), http())
+                .before(setPath("/v3/api-docs"))
+                .filter(lb("PRODUCT-SERVICE"))
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> inventoryApiDocsRoute() {
+        return route("inventory-api-docs")
+                .route(path("/v3/api-docs/inventory-service"), http())
+                .before(setPath("/v3/api-docs"))
+                .filter(lb("INVENTORY-SERVICE"))
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> orderApiDocsRoute() {
+        return route("order-api-docs")
+                .route(path("/v3/api-docs/order-service"), http())
+                .before(setPath("/v3/api-docs"))
                 .filter(lb("ORDER-SERVICE"))
                 .build();
     }

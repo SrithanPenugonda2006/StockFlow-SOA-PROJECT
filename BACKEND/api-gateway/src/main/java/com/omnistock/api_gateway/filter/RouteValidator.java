@@ -16,8 +16,20 @@ public class RouteValidator {
             "/api/auth/forgot-password",
             "/api/auth/verify-reset-token",
             "/api/auth/reset-password",
+            "/auth/register",
+            "/auth/login",
+            "/auth/send-otp",
+            "/auth/verify-otp",
+            "/auth/forgot-password",
+            "/auth/verify-reset-token",
+            "/auth/reset-password",
             "/actuator",
-            "/eureka"
+            "/eureka",
+            "/v3/api-docs",
+            "/swagger-ui",
+            "/swagger-ui.html",
+            "/swagger-resources",
+            "/webjars"
     );
 
     public boolean isSecured(HttpServletRequest request) {

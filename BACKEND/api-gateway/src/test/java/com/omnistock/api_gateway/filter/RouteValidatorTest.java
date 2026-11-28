@@ -17,8 +17,11 @@ class RouteValidatorTest {
 
     @Test
     void openApiEndpoints_AreUnsecured() {
-        MockHttpServletRequest loginReq = new MockHttpServletRequest("POST", "/api/auth/login");
-        assertThat(validator.isSecured(loginReq)).isFalse();
+        MockHttpServletRequest apiLoginReq = new MockHttpServletRequest("POST", "/api/auth/login");
+        assertThat(validator.isSecured(apiLoginReq)).isFalse();
+
+        MockHttpServletRequest directLoginReq = new MockHttpServletRequest("POST", "/auth/login");
+        assertThat(validator.isSecured(directLoginReq)).isFalse();
 
         MockHttpServletRequest registerReq = new MockHttpServletRequest("POST", "/api/auth/register");
         assertThat(validator.isSecured(registerReq)).isFalse();

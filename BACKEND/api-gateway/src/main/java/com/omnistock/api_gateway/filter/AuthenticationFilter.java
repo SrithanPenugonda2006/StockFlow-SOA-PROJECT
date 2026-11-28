@@ -45,13 +45,14 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        HeaderMapRequestWrapper requestWrapper = new HeaderMapRequestWrapper(request);
+
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             try {
                 jwtUtil.validateToken(token);
                 Claims claims = jwtUtil.getClaims(token);
 
-                HeaderMapRequestWrapper requestWrapper = new HeaderMapRequestWrapper(request);
                 requestWrapper.addHeader("X-Auth-User-Id", claims.getSubject());
                 requestWrapper.addHeader("X-Auth-User-Role", claims.get("role", String.class));
 
@@ -66,7 +67,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
-        filterChain.doFilter(request, response);
+        filterChain.doFilter(requestWrapper, response);
     }
 
     private void sendJsonError(HttpServletResponse response, HttpStatus status, String error, String message, String path) throws IOException {
@@ -98,6 +99,10 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
         @Override
         public String getHeader(String name) {
+            // Anti-spoofing: X-Auth-User-* headers MUST come strictly from validated token claims
+            if ("X-Auth-User-Id".equalsIgnoreCase(name) || "X-Auth-User-Role".equalsIgnoreCase(name)) {
+                return headerMap.get(name);
+            }
             if (headerMap.containsKey(name)) {
                 return headerMap.get(name);
             }
@@ -106,7 +111,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
         @Override
         public Enumeration<String> getHeaderNames() {
-            java.util.List<String> names = java.util.Collections.list(super.getHeaderNames());
+            java.util.List<String> names = new java.util.ArrayList<>(java.util.Collections.list(super.getHeaderNames()));
+            names.removeIf(n -> "X-Auth-User-Id".equalsIgnoreCase(n) || "X-Auth-User-Role".equalsIgnoreCase(n));
             for (String name : headerMap.keySet()) {
                 if (!names.contains(name)) {
                     names.add(name);
@@ -117,6 +123,10 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
         @Override
         public Enumeration<String> getHeaders(String name) {
+            if ("X-Auth-User-Id".equalsIgnoreCase(name) || "X-Auth-User-Role".equalsIgnoreCase(name)) {
+                String val = headerMap.get(name);
+                return val != null ? java.util.Collections.enumeration(java.util.Collections.singletonList(val)) : java.util.Collections.emptyEnumeration();
+            }
             if (headerMap.containsKey(name)) {
                 return java.util.Collections.enumeration(java.util.Collections.singletonList(headerMap.get(name)));
             }
