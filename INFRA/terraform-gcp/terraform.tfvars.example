@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars (ignored by .gitignore) and fill in real values before applying.
+# NEVER commit terraform.tfvars to Git!
+
+project_id           = "YOUR_GCP_PROJECT_ID" # Find in GCP Console project picker (e.g. subtle-fusion-123456)
+region               = "asia-south1"         # Mumbai (or us-central1, etc.)
+zone                 = "asia-south1-a"
+project_name         = "stockflow"
+environment          = "prod"
+machine_type         = "e2-medium"           # 2 vCPU, 4 GB RAM
+repo_url             = "https://github.com/SrithanPenugonda2006/StockFlow-SOA-PROJECT.git"
+repo_branch          = "main"
+api_domain           = ""                    # Leave blank for automatic https://<StaticIP>.sslip.io
+frontend_base_url    = "https://www.srithanpenugonda.in"
+cors_allowed_origins = "https://www.srithanpenugonda.in,https://srithanpenugonda.in,http://localhost:5173,http://127.0.0.1:5173"
+
+# Required sensitive variables:
+db_password          = "CHANGE_ME_STRONG_DB_PASSWORD"
+jwt_secret           = "CHANGE_ME_AT_LEAST_32_CHARS_RANDOM_JWT_SECRET_KEY"
+spring_mail_username = ""
+spring_mail_password = ""
