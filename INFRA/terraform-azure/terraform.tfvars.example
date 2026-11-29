@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars (ignored by .gitignore) and fill in real values before applying.
+# NEVER commit terraform.tfvars to Git!
+
+subscription_id      = ""             # Optional if `az login` already selects your subscription
+location             = "centralindia" # e.g. centralindia, eastus, southeastasia
+project_name         = "stockflow"
+environment          = "prod"
+vm_size              = "Standard_B2s" # 2 vCPU, 4 GB RAM (Azure for Students compatible)
+allowed_ssh_cidr     = "*"            # Restrict to your IP/32 in production
+repo_url             = "https://github.com/SrithanPenugonda2006/StockFlow-SOA-PROJECT.git"
+repo_branch          = "main"
+api_domain           = ""             # Leave blank for automatic https://<label>.<location>.cloudapp.azure.com
+frontend_base_url    = "https://www.srithanpenugonda.in"
+cors_allowed_origins = "https://www.srithanpenugonda.in,https://srithanpenugonda.in,http://localhost:5173,http://127.0.0.1:5173"
+
+# Required values:
+ssh_public_key       = "ssh-ed25519 AAAA... replace-with-contents-of-~/.ssh/id_ed25519.pub"
+db_password          = "CHANGE_ME_STRONG_DB_PASSWORD"
+jwt_secret           = "CHANGE_ME_AT_LEAST_32_CHARS_RANDOM_JWT_SECRET_KEY"
+spring_mail_username = ""
+spring_mail_password = ""

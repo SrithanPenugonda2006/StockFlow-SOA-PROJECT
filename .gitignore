@@ -53,6 +53,19 @@ pnpm-debug.log*
 **/application-dev-local.yml
 
 # ==============================
+# Terraform / IaC Secrets & State
+# ==============================
+
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+
+# ==============================
 # IDE
 # ==============================
 

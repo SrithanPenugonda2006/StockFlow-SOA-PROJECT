@@ -1,13 +1,11 @@
-version: '3.8'
-
 services:
   # ─── PostgreSQL Databases ────────────────────────────────────────────────────
   postgres-auth:
     image: postgres:15
     container_name: omnistock-postgres-auth
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: omnistock_auth
     ports:
       - "5431:5432"
@@ -23,8 +21,8 @@ services:
     image: postgres:15
     container_name: omnistock-postgres-product
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: omnistock_product
     ports:
       - "5433:5432"
@@ -40,8 +38,8 @@ services:
     image: postgres:15
     container_name: omnistock-postgres-inventory
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: omnistock_inventory
     ports:
       - "5434:5432"
@@ -57,8 +55,8 @@ services:
     image: postgres:15
     container_name: omnistock-postgres-order
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: omnistock_order
     ports:
       - "5435:5432"
@@ -72,34 +70,41 @@ services:
 
   # ─── Eureka Server ────────────────────────────────────────────────────────────
   eureka-server:
-    build: ./eureka-server
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
     container_name: omnistock-eureka
     ports:
       - "8761:8761"
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8761/ || exit 1"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8761/actuator/health || exit 1"]
       interval: 15s
       timeout: 5s
-      retries: 5
+      retries: 8
 
   # ─── Auth Service ─────────────────────────────────────────────────────────────
   auth-service:
-    build: ./auth-service
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
     container_name: omnistock-auth
     ports:
       - "8081:8081"
     environment:
       DB_URL: jdbc:postgresql://postgres-auth:5432/omnistock_auth
       DB_DRIVER: org.postgresql.Driver
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
       FLYWAY_ENABLED: "true"
       JWT_SECRET: ${JWT_SECRET:-omnistock-super-secret-key-must-be-at-least-256-bits-long-for-hmacsha256}
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: auth-service
+      EUREKA_PREFER_IP: "true"
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
       SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-smtp.gmail.com}
       SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
-      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-your_email@gmail.com}
-      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-your_app_password}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
     depends_on:
       postgres-auth:
         condition: service_healthy
@@ -108,17 +113,22 @@ services:
 
   # ─── Product Service ──────────────────────────────────────────────────────────
   product-service:
-    build: ./product-service
+    build:
+      context: .
+      dockerfile: product-service/Dockerfile
     container_name: omnistock-product
     ports:
       - "8082:8082"
     environment:
       DB_URL: jdbc:postgresql://postgres-product:5432/omnistock_product
       DB_DRIVER: org.postgresql.Driver
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
       FLYWAY_ENABLED: "true"
-      EUREKA_URI: http://eureka-server:8761/eureka
+      JWT_SECRET: ${JWT_SECRET:-omnistock-super-secret-key-must-be-at-least-256-bits-long-for-hmacsha256}
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: product-service
+      EUREKA_PREFER_IP: "true"
     depends_on:
       postgres-product:
         condition: service_healthy
@@ -127,18 +137,23 @@ services:
 
   # ─── Inventory Service ────────────────────────────────────────────────────────
   inventory-service:
-    build: ./inventory-service
+    build:
+      context: .
+      dockerfile: inventory-service/Dockerfile
     container_name: omnistock-inventory
     ports:
       - "8083:8083"
     environment:
       DB_URL: jdbc:postgresql://postgres-inventory:5432/omnistock_inventory
       DB_DRIVER: org.postgresql.Driver
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
       FLYWAY_ENABLED: "true"
-      EUREKA_URI: http://eureka-server:8761/eureka
-      LOW_STOCK_THRESHOLD: 25
+      JWT_SECRET: ${JWT_SECRET:-omnistock-super-secret-key-must-be-at-least-256-bits-long-for-hmacsha256}
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: inventory-service
+      EUREKA_PREFER_IP: "true"
+      LOW_STOCK_THRESHOLD: ${LOW_STOCK_THRESHOLD:-25}
     depends_on:
       postgres-inventory:
         condition: service_healthy
@@ -147,17 +162,22 @@ services:
 
   # ─── Order Service ────────────────────────────────────────────────────────────
   order-service:
-    build: ./order-service
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
     container_name: omnistock-order
     ports:
       - "8084:8084"
     environment:
       DB_URL: jdbc:postgresql://postgres-order:5432/omnistock_order
       DB_DRIVER: org.postgresql.Driver
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
       FLYWAY_ENABLED: "true"
-      EUREKA_URI: http://eureka-server:8761/eureka
+      JWT_SECRET: ${JWT_SECRET:-omnistock-super-secret-key-must-be-at-least-256-bits-long-for-hmacsha256}
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: order-service
+      EUREKA_PREFER_IP: "true"
     depends_on:
       postgres-order:
         condition: service_healthy
@@ -170,13 +190,18 @@ services:
 
   # ─── API Gateway ──────────────────────────────────────────────────────────────
   api-gateway:
-    build: ./api-gateway
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
     container_name: omnistock-gateway
     ports:
       - "8080:8080"
     environment:
       JWT_SECRET: ${JWT_SECRET:-omnistock-super-secret-key-must-be-at-least-256-bits-long-for-hmacsha256}
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+      EUREKA_PREFER_IP: "true"
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://www.srithanpenugonda.in,https://srithanpenugonda.in,http://localhost:5173,http://127.0.0.1:5173}
     depends_on:
       eureka-server:
         condition: service_healthy
